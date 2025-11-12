@@ -11,7 +11,7 @@ services:
       - redis
       - mail
     command: >
-      sh -c "pnpm start:dev"
+      sh -c "rm -rf dist && pnpm start:dev"
 
   worker:
     build:
@@ -24,7 +24,7 @@ services:
       - database
       - redis
     command: >
-      sh -c "pnpm start:dev"
+      sh -c "rm -rf dist && pnpm start:dev"
 
   database:
     image: postgres:16
@@ -46,9 +46,6 @@ services:
     image: axllent/mailpit:v1.25
     container_name: nestjs-boilerplate-mail
     restart: unless-stopped
-    build:
-      context: .
-      dockerfile: Dockerfile.dev
     ports:
       - ${DOCKER_MAIL_PORT}:1025
       - ${DOCKER_MAIL_CLIENT_PORT}:8025

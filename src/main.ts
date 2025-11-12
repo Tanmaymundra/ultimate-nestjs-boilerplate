@@ -94,19 +94,27 @@ async function bootstrap() {
 
   const env = configService.getOrThrow('app.nodeEnv', { infer: true });
 
-  app.use(
+  // Apply Helmet with CSP, but skip for Better Auth reference page
+  app.use((req: any, res: any, next: any) => {
+    // Skip CSP for Better Auth API Reference to allow Scalar to work
+    if (req.url && req.url.startsWith('/api/auth/reference')) {
+      return next();
+    }
+
     helmet({
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],
-          scriptSrc: [
-            "'self'",
-            'https://cdn.jsdelivr.net/npm/@scalar/api-reference', // For Better Auth API Reference.
-          ],
+          scriptSrc: ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net'],
+          styleSrc: ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net'],
+          imgSrc: ["'self'", 'data:', 'https:'],
+          fontSrc: ["'self'", 'data:', 'https://cdn.jsdelivr.net'],
+          connectSrc: ["'self'"],
+          workerSrc: ["'self'", 'blob:'],
         },
       },
-    }),
-  );
+    })(req, res, next);
+  });
   // Static files
   app.useStaticAssets({
     root: path.join(__dirname, '..', 'src', 'tmp', 'file-uploads'),
